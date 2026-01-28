@@ -3,17 +3,19 @@ import React, { useState } from "react";
 import {
   FlatList,
   Pressable,
-  SafeAreaView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
+
+//use safe-area-context -> SafeAreaView to make sure the layout is not overlap
+import { SafeAreaView } from "react-native-safe-area-context";
+
 import { useTodos } from "../todo-store";
 
 export default function Index() {
   const [todoText, setTodoText] = useState("");
-
   const { items, addTodo } = useTodos();
 
   function handleAdd() {
@@ -22,7 +24,8 @@ export default function Index() {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    //  edges: set the safe zone to make sure no display overlap
+    <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
       <Text style={styles.header}>Todo List</Text>
 
       <View style={styles.addBox}>

@@ -4,7 +4,10 @@ import { StatusBar } from "expo-status-bar";
 import "react-native-reanimated";
 
 import { useColorScheme } from "@/hooks/use-color-scheme";
-import { TodoProvider } from "./todo-store"; // ✅ 新增这一行
+import { TodoProvider } from "./todo-store";
+
+// add：SafeAreaProvider to make sure the screen in the correct place
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 export const unstable_settings = {
   anchor: "(tabs)",
@@ -15,14 +18,15 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
-      {/* ✅ 新增：把整个路由包在 TodoProvider 里 */}
-      <TodoProvider>
-        <Stack>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="modal" options={{ presentation: "modal", title: "Modal" }} />
-        </Stack>
-        <StatusBar style="auto" />
-      </TodoProvider>
+      <SafeAreaProvider>
+        <TodoProvider>
+          <Stack>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="modal" options={{ presentation: "modal", title: "Modal" }} />
+          </Stack>
+          <StatusBar style="auto" />
+        </TodoProvider>
+      </SafeAreaProvider>
     </ThemeProvider>
   );
 }

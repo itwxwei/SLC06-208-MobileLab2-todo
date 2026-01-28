@@ -1,6 +1,10 @@
 import { router, useLocalSearchParams } from "expo-router";
 import React from "react";
-import { Pressable, SafeAreaView, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+
+// use safe-area-context -> SafeAreaView to make sure the layout is not overlap
+import { SafeAreaView } from "react-native-safe-area-context";
+
 import { useTodos } from "../todo-store";
 
 export default function TodoDetail() {
@@ -12,7 +16,7 @@ export default function TodoDetail() {
 
   if (!item) {
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
         <Text style={styles.header}>Todo Detail</Text>
         <View style={styles.card}>
           <Text style={styles.value}>Todo not found.</Text>
@@ -27,7 +31,7 @@ export default function TodoDetail() {
   const statusText = item.done ? "Done ✅" : "Not done ❌";
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
       <Text style={styles.header}>Todo Detail</Text>
 
       <View style={styles.card}>
