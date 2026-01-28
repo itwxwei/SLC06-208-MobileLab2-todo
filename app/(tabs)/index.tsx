@@ -1,40 +1,28 @@
 import { router } from "expo-router";
 import React, { useState } from "react";
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-
-type TodoItem = {
-  id: string;
-  title: string;
-  done: boolean;
-};
+import {
+  FlatList,
+  Pressable,
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { useTodos } from "../todo-store";
 
 export default function Index() {
   const [todoText, setTodoText] = useState("");
-  const [items, setItems] = useState<TodoItem[]>([
-    { id: "1", title: "Buy milk", done: false },
-    { id: "2", title: "Finish Lab 2", done: true },
-  ]);
+
+  const { items, addTodo } = useTodos();
 
   function handleAdd() {
-    const t = todoText.trim();
-    if (t.length === 0) return;
-
-    const newItem: TodoItem = {
-      id: String(Date.now()),
-      title: t,
-      done: false,
-    };
-
-    setItems([newItem, ...items]);
+    addTodo(todoText);
     setTodoText("");
   }
 
-  function openDetail(item: TodoItem) {
-    router.push(`/todo/${item.id}`);
-  }
-
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <Text style={styles.header}>Todo List</Text>
 
       <View style={styles.addBox}>
@@ -43,8 +31,13 @@ export default function Index() {
           onChangeText={setTodoText}
           placeholder="Type a todo..."
           style={styles.input}
+          returnKeyType="done"
+          onSubmitEditing={handleAdd}
         />
-        <Pressable style={styles.addBtn} onPress={handleAdd}>
+        <Pressable
+          style={({ pressed }) => [styles.addBtn, pressed && styles.pressed]}
+          onPress={handleAdd}
+        >
           <Text style={styles.addBtnText}>Add</Text>
         </Pressable>
       </View>
@@ -54,17 +47,32 @@ export default function Index() {
       <FlatList
         data={items}
         keyExtractor={(x) => x.id}
-        ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
-        renderItem={({ item }) => (
-          <Pressable style={styles.row} onPress={() => openDetail(item)}>
-            <Text style={[styles.rowText, item.done && styles.doneText]}>
-              {item.title}
-            </Text>
-            <Text style={styles.small}>{item.done ? "Done" : "Todo"}</Text>
-          </Pressable>
-        )}
+        ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
+        renderItem={({ item }) => {
+          const cardBg = item.done ? styles.cardDone : styles.cardTodo;
+          const badgeBg = item.done ? styles.badgeDone : styles.badgeTodo;
+          const badgeText = item.done ? "DONE" : "TODO";
+
+          return (
+            <Pressable
+              onPress={() => router.push(`/todo/${item.id}`)}
+              style={({ pressed }) => [styles.row, cardBg, pressed && styles.rowPressed]}
+            >
+              <View style={styles.left}>
+                <Text style={[styles.rowText, item.done && styles.doneText]} numberOfLines={1}>
+                  {item.title}
+                </Text>
+                <Text style={styles.subText}>ID: {item.id}</Text>
+              </View>
+
+              <View style={[styles.badge, badgeBg]}>
+                <Text style={styles.badgeText}>{badgeText}</Text>
+              </View>
+            </Pressable>
+          );
+        }}
       />
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -72,7 +80,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 16,
-    paddingTop: 20,
     backgroundColor: "#fff",
   },
   header: {
@@ -80,6 +87,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     marginBottom: 12,
   },
+
   addBox: {
     flexDirection: "row",
     gap: 10,
@@ -90,46 +98,88 @@ const styles = StyleSheet.create({
     flex: 1,
     borderWidth: 1,
     borderColor: "#bbb",
-    borderRadius: 8,
+    borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
   addBtn: {
     borderWidth: 1,
     borderColor: "#333",
-    borderRadius: 8,
+    borderRadius: 10,
     paddingVertical: 10,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
+    alignItems: "center",
+    justifyContent: "center",
   },
   addBtnText: {
     fontWeight: "700",
   },
+  pressed: {
+    opacity: 0.7,
+  },
+
   tip: {
     fontSize: 12,
     color: "#666",
     marginBottom: 10,
   },
+
   row: {
     borderWidth: 1,
     borderColor: "#ddd",
-    borderRadius: 10,
+    borderRadius: 12,
     padding: 12,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
   },
-  rowText: {
-    fontSize: 16,
-    fontWeight: "600",
+  rowPressed: {
+    transform: [{ scale: 0.99 }],
+  },
+
+  cardTodo: {
+    backgroundColor: "#ffffff",
+  },
+  cardDone: {
+    backgroundColor: "#f3fff3",
+  },
+
+  left: {
     flex: 1,
     marginRight: 10,
+    gap: 4,
+  },
+  rowText: {
+    fontSize: 16,
+    fontWeight: "700",
   },
   doneText: {
     textDecorationLine: "line-through",
     color: "#666",
   },
-  small: {
+  subText: {
     fontSize: 12,
-    color: "#555",
+    color: "#777",
+  },
+
+  badge: {
+    borderWidth: 1,
+    borderColor: "#333",
+    borderRadius: 999,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    minWidth: 64,
+    alignItems: "center",
+  },
+  badgeTodo: {
+    backgroundColor: "#f7f7f7",
+  },
+  badgeDone: {
+    backgroundColor: "#dbffdb",
+  },
+  badgeText: {
+    fontSize: 12,
+    fontWeight: "800",
+    letterSpacing: 0.5,
   },
 });
